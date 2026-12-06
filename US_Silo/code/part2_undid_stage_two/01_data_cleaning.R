@@ -3,11 +3,11 @@
 #
 # WHAT IT DOES
 #   In line with the manuscript this file goes through the following steps: 
-#     a. recodes variables names to match the empty_diff_df.csv exactly received from Central 
+#     a. recodes variables names to match the empty_diff_df.csv exactly received from Central
 #     b. converts time column to text only 
-#     c. adds silo name column that matches the silo name is empty_diff_df.csv received from Central, stored as text 
+#     c. adds silo name column that matches the silo name is empty_diff_df.csv received from Central, stored as text
 #     d. removes missing values in any varaible used in the analysis
-#     e. creates a a 0/1 dummy column for each category of every categorical variable with more than two categories, leaving out the reference category. 
+#     e. stores the categorical covariates as factors; undidR creates the dummy columns in stage two
 #     For example if a variable has 4 categories, three dummy columns are created, one for each of the non-reference categories.
 #     f. checks the data against the received files from Central and saves the undidR input data.
 #
@@ -67,7 +67,7 @@ brfss$silo_name <- as.character(silo_name)
 # No variable used in the analysis can have a missing value so removing the rows here also 
 # means diff_estimate (without covariates) and diff_estimate_covariates (with covariates) are calculated on the same
 # respondents in stage two, so the two columns can be compared.In this project: the outcome and the six agreed 
-# covariates, before they are split into dummy columns.
+# covariates
 undid_covariates <- c("female", "minority", "ageg6", "educ", "hh_inc", "health5")
 
 n_before <- nrow(brfss)
@@ -83,11 +83,11 @@ cat("\nDropped", n_before - nrow(brfss), "rows with missing outcome/covariates\n
 cat("Analysis sample:", nrow(brfss), "obs\n\n")
  
  
-# --- (e) Create dummy columns for the categorical covariates -------------------
-# A categorical variable with more than two categories becomes one 0/1 column per category, so each category gets its own coefficient in stage
-# two. The reference category is left out. In this project: ageg6, educ, hh_inc and health5 need to be changed. For example, ageg6 gives the
-# columns ageg62 to ageg66. female and minority are already 0/1.
- 
+# --- (e) Store the categorical covariates as factors ---------------------------
+# undidR builds the dummy columns itself in stage two, so the data only needs
+# the original categorical columns, stored as factors. female and minority are
+# already 0/1. In this project: ageg6, educ, hh_inc and health5.
+
 brfss <- brfss %>%
   mutate(
     ageg6   = factor(ageg6),
@@ -95,19 +95,8 @@ brfss <- brfss %>%
     hh_inc  = factor(hh_inc),
     health5 = factor(health5)
   )
- 
-# model.matrix() builds the dummy columns. Its first column is an intercept of
-# all 1s, which is dropped.
-X <- model.matrix(~ ageg6 + educ + hh_inc + health5, data = brfss)
-cat_dummies <- X[, -1, drop = FALSE]
- 
-brfss <- cbind(brfss, cat_dummies)
- 
-# There are now 20 covariates: 5 age dummies, 2 education dummies, 
-# 7 dummies for income and 4 for health, plus female and minority.
-undid_covariates <- c("female", colnames(cat_dummies), "minority")
- 
-cat("Covariates now used:\n")
+
+cat("Covariates used:\n")
 cat(paste(undid_covariates, collapse = ";"), "\n\n")
  
  
@@ -140,7 +129,7 @@ if (length(no_variation) > 0) {
        ". These cannot be estimated in stage two.")
 }
 
-# Print the values each covariate takes. Every dummy should show 0, 1.
+# Print the values each covariate takes. 
 cat("\nObserved covariate codings:\n")
 for (v in undid_covariates) {
   cat(sprintf("  %-10s %s\n", paste0(v, ":"),

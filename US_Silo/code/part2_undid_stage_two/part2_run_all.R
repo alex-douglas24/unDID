@@ -90,19 +90,25 @@ if (!file.exists(file.path(root_dir, "code", "part2_undid_stage_two", "01_data_c
 # The silo name must be spelled exactly as it is in that file.
 # In this project: the US silo is called "USA". The two received files are kept
 # in separate folders so that the filled files are saved next to them.
+
+# Which case to run: "harmonized" or "not_harmonized". This picks the Part 1
+# file (brfss_<case>.rds) and the folder holding Central's files (empty diff) and the outputs.
+analysis_case <- "not_harmonized"
+stopifnot(analysis_case %in% c("harmonized", "not_harmonized"))
+
 clean_dir  <- file.path(root_dir, "data", "clean")
-common_dir <- file.path(root_dir, "data", "undid", "common_adoption")
-stag_dir   <- file.path(root_dir, "data", "undid", "staggered_adoption")
+common_dir <- file.path(root_dir, "data", "undid", analysis_case, "common_adoption")
+stag_dir   <- file.path(root_dir, "data", "undid", analysis_case, "staggered_adoption")
 
 silo_name   <- "USA"
 common_file <- file.path(common_dir, "empty_diff_df.csv")
 stag_file   <- file.path(stag_dir,   "empty_diff_df.csv")
 
 # CHECK 3: INPUT FILE ERROR: script will stop if the input file is not in place.
-if (!file.exists(file.path(clean_dir, "brfss_harmonized.rds"))) {
-  stop("Missing data/clean/brfss_harmonized.rds. Run Part 1 first.")
+input_file <- file.path(clean_dir, paste0("brfss_", analysis_case, ".rds"))
+if (!file.exists(input_file)) {
+  stop("Missing ", input_file, ". Run Part 1 first.")
 }
-
 
 
 for (f in c(common_file, stag_file)) {
