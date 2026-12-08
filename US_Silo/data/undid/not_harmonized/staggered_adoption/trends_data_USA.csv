@@ -1,0 +1,8 @@
+silo_name,treatment_time,time,mean_outcome,mean_outcome_residualized,covariates,date_format,freq,n
+USA,control,2016,0.593588251815575,0.00340799892548761,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,24923
+USA,control,2017,0.74066180189292,0.00184214797944268,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,27682
+USA,control,2018,0.980986942092355,0.00225437078161483,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,32241
+USA,control,2019,1.24703518250102,0.00215159008969226,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,30356
+USA,control,2020,1.22334226389814,0.00268234569479814,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,29860
+USA,control,2021,1.18252547759068,0.00175728138495143,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,27377
+USA,control,2022,1.07399025069637,0.00181791649936164,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,5744

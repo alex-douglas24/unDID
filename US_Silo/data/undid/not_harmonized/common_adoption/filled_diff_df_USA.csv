@@ -1,0 +1,2 @@
+silo_name,treat,common_treatment_time,start_time,end_time,weights,diff_estimate,diff_var,diff_estimate_covariates,diff_var_covariates,covariates,date_format,freq,n,n_t,anonymize_size
+USA,0,2018,2016,2022,diff,0.480135388078231,0.000518230286451095,0.533405735694972,0.00051376550533134,female;ageg6;educ;hh_inc;health5;ethnicity,yyyy,1 year,178183,NA,NA

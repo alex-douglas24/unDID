@@ -2,35 +2,52 @@
 # 01_data_cleaning.R: Prepare the silo data to match Central's files
 #
 # WHAT IT DOES
-#   In line with the manuscript this file goes through the following steps: 
-#     a. recodes variables names to match the empty_diff_df.csv exactly received from Central
-#     b. converts time column to text only 
-#     c. adds silo name column that matches the silo name is empty_diff_df.csv received from Central, stored as text
-#     d. removes missing values in any varaible used in the analysis
-#     e. stores the categorical covariates as factors; undidR creates the dummy columns in stage two
-#     For example if a variable has 4 categories, three dummy columns are created, one for each of the non-reference categories.
-#     f. checks the data against the received files from Central and saves the undidR input data.
+#   In line with the manuscript this file goes through the following steps:
+#     a. renames variables to match the empty_diff_df.csv received from Central exactly
+#     b. converts the time column to text only
+#     c. adds a silo name column that matches the silo name in the empty_diff_df.csv
+#        received from Central, stored as text
+#     d. removes missing values in any variable used in the analysis
+#     e. stores the categorical covariates as factors; undidR creates the dummy
+#        columns in stage two. For example, if a variable has 4 categories, undidR
+#        creates three dummy columns, one for each non-reference category.
+#     f. checks the data against the files received from Central and saves the
+#        undidR input data.
 #
-# OUTPUT
-#   data/clean/brfss_undid_input.rds
+# ANALYSIS CASE
+#   analysis_case is set in part2_run_all.R ("harmonized" or "not_harmonized").
+#   It picks the input file data/clean/brfss_<case>.rds and the covariates:
+#     harmonized      female, minority, ageg6, educ (3 categories), hh_inc, health5
+#     not_harmonized  female, ethnicity (race_5level, 5 categories), ageg6,
+#                     educ (original 6 categories), hh_inc, health5
+#   Central's files are read from data/undid/<case>/common_adoption and
+#   data/undid/<case>/staggered_adoption.
+#
+# INPUT/OUTPUT
+#   Input:  data/clean/brfss_<case>.rds   from Part 1
+#           empty_diff_df.csv in data/undid/<case>/common_adoption and
+#           data/undid/<case>/staggered_adoption
+#   Output: data/clean/brfss_undid_input.rds
 #
 # HOW TO RUN
 #   Not run on its own. part2_run_all.R runs it first.
 #
 # BEFORE RUNNING
-#   Part 1 must have run, and part2_run_all.R must have set silo_name, clean_dir,
-#   common_file and stag_file.
+#   Part 1 must have run, and part2_run_all.R must have set analysis_case,
+#   silo_name, clean_dir, common_file and stag_file.
 # =============================================================================
 
 
 # --- Load the analysis dataset -------------------------------------------------
 # Made in Part 1 
-brfss <- readRDS(file.path(clean_dir, "brfss_analysis_2016_2022.rds"))
+brfss <- readRDS(file.path(clean_dir, paste0("brfss_", analysis_case, ".rds")))
 cat("Loaded analysis dataset:", nrow(brfss), "obs\n\n")
 
 # --- (a) Rename to the variable names agreed with Central ----------------------
-# Names must match what was agreed with Central. Female, minority and educ were made 
-# in 03_harmonize.R and already have their agreed names. The other three only need renaming:
+# Names must match what was agreed with Central. female, educ and minority
+# (harmonized case) or ethnicity (not-harmonized case) were made in Part 1
+# (03_harmonize.R or 03_not_harmonized.R) and already have their agreed names.
+# The other three only need renaming:
 #   ageg6    <- age_6grp       (_AGE_G, 6 imputed age groups)
 #   hh_inc   <- income_8cat    (8 categories, made in 02_clean_append.R)
 #   health5  <- general_health (GENHLTH, 1 to 5)
@@ -68,7 +85,12 @@ brfss$silo_name <- as.character(silo_name)
 # means diff_estimate (without covariates) and diff_estimate_covariates (with covariates) are calculated on the same
 # respondents in stage two, so the two columns can be compared.In this project: the outcome and the six agreed 
 # covariates
-undid_covariates <- c("female", "minority", "ageg6", "educ", "hh_inc", "health5")
+if (analysis_case == "harmonized") {
+  undid_covariates <- c("female", "minority", "ageg6", "educ", "hh_inc", "health5")
+} else {
+  undid_covariates <- c("female", "ethnicity", "ageg6", "educ", "hh_inc", "health5")
+}
+
 
 n_before <- nrow(brfss)
  
@@ -86,7 +108,8 @@ cat("Analysis sample:", nrow(brfss), "obs\n\n")
 # --- (e) Store the categorical covariates as factors ---------------------------
 # undidR builds the dummy columns itself in stage two, so the data only needs
 # the original categorical columns, stored as factors. female and minority are
-# already 0/1. In this project: ageg6, educ, hh_inc and health5.
+# already 0/1. In this project: ageg6, educ, hh_inc and health5, plus ethnicity
+# in the not-harmonized case. This needs undidR 3.0.3 or newer.
 
 brfss <- brfss %>%
   mutate(
@@ -95,6 +118,10 @@ brfss <- brfss %>%
     hh_inc  = factor(hh_inc),
     health5 = factor(health5)
   )
+
+if (analysis_case == "not_harmonized") {
+  brfss <- brfss %>% mutate(ethnicity = factor(ethnicity))
+}
 
 cat("Covariates used:\n")
 cat(paste(undid_covariates, collapse = ";"), "\n\n")

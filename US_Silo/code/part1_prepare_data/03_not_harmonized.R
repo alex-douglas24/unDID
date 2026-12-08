@@ -1,5 +1,5 @@
 # =============================================================================
-# 03_not_harmonized.R: Non harmonized case
+# 03_not_harmonized.R: Make the not-harmonized analysis dataset (between-silo)
 #
 # WHAT IT DOES
 #   Same as 03_harmonize.R for female, but keeps education in its original 6
